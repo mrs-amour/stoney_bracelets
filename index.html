@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Камни и браслеты</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:light;--bg:#f9f6fc;--card:#fffdf9;--ink:#2e2147;--soft:#6b5f82;--gold:#a8823a;--plum:#5b3f86;--mist:#eee7f7}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{background:radial-gradient(circle at 50% 0,#e7dcf6,transparent 520px),var(--bg);color:var(--ink);font:500 18px/1.45 "Cormorant Garamond",Georgia,serif}
+    header,main{max-width:1040px;margin:auto;padding:0 20px}
+    header{padding-top:40px;text-align:center}
+    header::before{content:"☽  ✦  ○  ✦  ☾";white-space:pre;color:var(--gold);font-size:24px}
+    h1{font-size:clamp(40px,10vw,72px);line-height:1.1;color:var(--plum);margin-top:10px}
+    header p{color:var(--soft);max-width:460px;margin:10px auto 0;font-size:21px}
+    nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:26px}
+    nav a{color:var(--plum);background:var(--card);border:1px solid var(--gold);border-radius:30px;padding:6px 18px;text-decoration:none}
+    nav a:hover,nav a:focus-visible{background:var(--plum);color:#fff}
+    h2{font-size:46px;text-align:center;color:var(--plum);margin-top:64px}
+    h2::after{content:"───  ✧  ───";display:block;white-space:pre;color:var(--gold);font-size:18px}
+    h3{font-size:30px;text-align:center;margin:30px 0 18px}
+    h3::before,h3::after{content:" ✦ ";color:var(--gold);font-size:16px;vertical-align:middle}
+    .grid{display:flex;flex-wrap:wrap;justify-content:center;gap:24px}
+    article{width:300px;max-width:100%;background:var(--card);border:1px solid var(--gold);outline:1px solid var(--gold);outline-offset:-7px;border-radius:160px 160px 14px 14px;padding:16px 16px 22px;text-align:center}
+    .photo{aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:140px 140px 8px 8px;background:var(--mist);color:var(--soft)}
+    .photo img{width:100%;height:100%;object-fit:cover}
+    h4{font-size:27px;line-height:1.2;color:var(--plum);margin:14px 0 4px}
+    dt{color:var(--gold);font-weight:700;margin-top:10px}
+    main{padding-bottom:40px}
+    main::after{content:"☽ ✦ ☾";display:block;text-align:center;color:var(--gold);margin-top:48px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Камни и браслеты</h1>
+    <p>Подберите идеальный камень для гармонии, защиты и внутреннего баланса</p>
+    <nav id="nav"></nav>
+  </header>
+  <main id="catalog"></main>
+  <script>
+// КАРТИНКИ: впишите между кавычками путь к файлу или ссылку, например "images/obsidian.jpg".
+// Если камень есть в двух разделах, картинка появится в обоих.
+    const IMAGES = {
+      "Чёрная шпинель": "images/shpinel.png",
+      "Обсидиан": "images/obsidian_turmalin.png",
+      "Турмалин (чёрный)": "images/obsidian_turmalin.png",
+      "Вулканическая лава": "images/lava.png",
+      "Черно-серая яшма": "images/yashma.png",
+      "Нефрит": "images/nefrit.png",
+      "Амазонит": "images/amazonit.png",
+      "Цитрин": "images/zitrin.png",
+      "Авантюрин": "images/avanturin.png",
+      "Чёрный оникс": "images/onyx.png",
+      "Гематит": "images/gematit.png",
+      "Соколиный глаз": "images/sokol_labradorit.png",
+      "Лабрадорит": "images/sokol_labradorit.png",
+      "Изумруд": "images/izumrud.png",
+      "Лунный камень": "images/luna_kvarz.png",
+      "Розовый кварц": "images/luna_kvarz.png",
+      "Аквамарин": "images/akvamarin_topaz.png",
+      "Топаз голубой": "images/akvamarin_topaz.png",
+      "Гранат": "images/granat.png",
+      "Лазурит": "images/lazurit.png",
+      "Аметист": "images/ametist.png"
+    };
+
+    const STONES = {"Чёрная шпинель": ["Спокойная сила, защита", "Уверенность, границы, собранность", "Закрытость при постоянном ношении"], "Обсидиан": ["Глубокая защита, правда", "Интуиция, трансформация", "Эмоциональный перегруз"], "Турмалин (чёрный)": ["Защита, заземление", "Снижение тревоги", "Подавление эмоций"], "Вулканическая лава": ["Стабильность", "Успокаивает, заземляет", "Может казаться «пустой»"], "Черно-серая яшма": ["Заземление, защита", "Спокойствие, устойчивость", "Может усиливать рутину"], "Нефрит": ["Стабильность", "Опора, гармония", "Медлительность"], "Амазонит": ["Нервная система", "Снимает тревогу", "Снижает контроль"], "Цитрин": ["Радость, энергия", "Уверенность без давления", "Перевозбуждение вечером"], "Авантюрин": ["Радость жизни", "Лёгкость, удовольствие", "Рассеянность"], "Чёрный оникс": ["Самоконтроль", "Выдержка, концентрация", "Эмоциональная тяжесть"], "Гематит": ["Воля, дисциплина", "Фокус, выносливость", "Жёсткость, напряжение"], "Соколиный глаз": ["Ясный взгляд, интуиция", "Концентрация, трезвая оценка ситуации, защита", "Излишняя настороженность, склонность всё анализировать"], "Лабрадорит": ["Интуиция, внутренняя глубина", "Усиливает чувствование, защищает от перегруза", "Может уводить в себя, повышать чувствительность"], "Изумруд": ["Изобилие, гармония", "Мудрость, уверенность в решениях, привлечение достатка", "Может усиливать привязанность к материальному"], "Лунный камень": ["Эмоциональная гибкость", "Интуиция, мягкость", "Повышает чувствительность"], "Розовый кварц": ["Мягкость, расслабление", "Эмоциональный баланс", "Снижает собранность"], "Аквамарин": ["Спокойствие ума", "Ясность, лёгкость", "Может «размягчать»"], "Топаз голубой": ["Ясность, общение", "Спокойный ум, честность", "Излишняя рациональность"], "Гранат": ["Страсть, жизненная сила", "Энергия, драйв", "Давление, раздражение"], "Лазурит": ["Мудрость, самовыражение", "Честность, ясность мысли, интуиция", "Погружённость в размышления, излишняя прямота"], "Аметист": ["Спокойствие, осознанность", "Снятие напряжения и ясность мыслей", "Сонливость, отстранённость"]};
+    const BLOCKS = [{"title": "2026", "groups": [{"name": "Зима · Защита", "stones": ["Чёрная шпинель", "Обсидиан", "Турмалин (чёрный)", "Вулканическая лава", "Черно-серая яшма"]}, {"name": "Весна · Опора", "stones": ["Нефрит", "Амазонит"]}, {"name": "Лето · Радость", "stones": ["Цитрин", "Авантюрин"]}, {"name": "Осень · Фокус", "stones": ["Чёрный оникс", "Гематит", "Соколиный глаз", "Лабрадорит"]}]}, {"title": "2027", "groups": [{"name": "Зима · Деньги", "stones": ["Изумруд", "Нефрит"]}]}, {"title": "Другие категории", "groups": [{"name": "Расслабление", "stones": ["Лунный камень", "Розовый кварц", "Аквамарин", "Топаз голубой"]}, {"name": "Энергия", "stones": ["Гранат"]}, {"name": "Интуиция", "stones": ["Соколиный глаз", "Лазурит", "Аметист"]}]}];
+
+    const el = (tag, text, parent) => {
+      const node = document.createElement(tag);
+      if (text) node.textContent = text;
+      if (parent) parent.append(node);
+      return node;
+    };
+    const placeholder = box => { box.textContent = "Место для фото"; };
+
+    BLOCKS.forEach((block, i) => {
+      el("a", block.title, document.getElementById("nav")).href = "#block" + i;
+      const section = el("section", "", document.getElementById("catalog"));
+      section.id = "block" + i;
+      el("h2", block.title, section);
+      block.groups.forEach(group => {
+        el("h3", group.name, section);
+        const grid = el("div", "", section);
+        grid.className = "grid";
+        group.stones.forEach(name => {
+          const card = el("article", "", grid);
+          const box = el("div", "", card);
+          box.className = "photo";
+          if (IMAGES[name]) {
+            const img = el("img", "", box);
+            img.alt = name;
+            img.onerror = () => placeholder(box);
+            img.src = IMAGES[name];
+          } else placeholder(box);
+          const body = el("div", "", card);
+          body.className = "text";
+          el("h4", name, body);
+          const list = el("dl", "", body);
+          ["Назначение", "Плюсы", "Возможные минусы"].forEach((label, n) => {
+            el("dt", label, list);
+            el("dd", STONES[name][n], list);
+          });
+        });
+      });
+    });
+  </script>
+</body>
+</html>

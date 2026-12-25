@@ -30,14 +30,47 @@
     dt{color:var(--gold);font-weight:700;margin-top:10px}
     main{padding-bottom:40px}
     main::after{content:"☽ ✦ ☾";display:block;text-align:center;color:var(--gold);margin-top:48px}
+
+    /* масштаб и переключение вида */
+    header,main{max-width:90rem;padding-inline:clamp(.75rem,3vw,2.5rem)}
+    h1{font-size:clamp(2.5rem,1.5rem + 5vw,4.5rem)}
+    h2{font-size:clamp(2.1rem,1.6rem + 2vw,2.9rem)}
+    header p{max-width:29rem;font-size:1.3rem}
+    .bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 1.5rem;padding:.6rem;margin-top:1.2rem;background:rgba(249,246,252,.95);border-bottom:1px solid var(--gold)}
+    .bar nav{margin:0;gap:.4rem}
+    .bar nav a,.views button{font:inherit;font-size:1rem;padding:.25rem .8rem}
+    .views{display:flex;gap:.4rem}
+    .views button{color:var(--plum);background:var(--card);border:1px solid var(--gold);border-radius:2rem;cursor:pointer}
+    .views button[aria-pressed="true"]{background:var(--plum);color:#fff}
+    section{scroll-margin-top:8rem}
+    article{width:18.75rem;border-radius:10rem 10rem .9rem .9rem}
+    .photo{border-radius:8.75rem 8.75rem .5rem .5rem}
+    h4 button:disabled{color:inherit;opacity:1}
+    h4 button{font:inherit;color:inherit;background:none;border:0;cursor:inherit;text-align:inherit;width:100%}
+    .list .grid{flex-direction:column;gap:.6rem;max-width:46rem;margin:auto}
+    .list article{width:100%;display:grid;grid-template-columns:4.5rem minmax(0,1fr);column-gap:.9rem;align-items:center;text-align:left;padding:.7rem;border-radius:.9rem;outline:0;cursor:pointer}
+    .list .photo{aspect-ratio:1;border-radius:50%;font-size:0}
+    .list .photo:empty::after,.list .photo:not(:has(img))::after{content:"✦";font-size:1.4rem}
+    .list .text{display:contents}
+    .list h4{margin:0;font-size:1.4rem}
+    .list h4 button::after{content:" ▾";color:var(--gold)}
+    .list .open h4 button::after{content:" ▴"}
+    .list dl{display:none;grid-column:1/-1;padding-top:.3rem}
+    .list .open dl{display:block}
   </style>
 </head>
 <body>
   <header>
     <h1>Камни и браслеты</h1>
     <p>Подберите идеальный камень для гармонии, защиты и внутреннего баланса</p>
+    </header>
+  <div class="bar">
     <nav id="nav"></nav>
-  </header>
+    <div class="views" role="group" aria-label="Вид каталога">
+      <button type="button" data-view="tile">▦ Плитка</button>
+      <button type="button" data-view="list">☰ Список</button>
+    </div>
+  </div>
   <main id="catalog"></main>
   <script>
 // КАРТИНКИ: впишите между кавычками путь к файлу или ссылку, например "images/obsidian.jpg".
@@ -98,7 +131,12 @@
           } else placeholder(box);
           const body = el("div", "", card);
           body.className = "text";
-          el("h4", name, body);
+          const toggle = el("button", name, el("h4", "", body));
+          toggle.type = "button";
+          card.onclick = () => {
+            if (!document.body.classList.contains("list")) return;
+            toggle.setAttribute("aria-expanded", card.classList.toggle("open"));
+          };
           const list = el("dl", "", body);
           ["Назначение", "Плюсы", "Возможные минусы"].forEach((label, n) => {
             el("dt", label, list);
@@ -106,6 +144,26 @@
           });
         });
       });
+    });
+
+    // Вид: на телефоне по умолчанию список, выбор запоминается
+    const buttons = document.querySelectorAll("[data-view]");
+    const setView = view => {
+      const list = view === "list";
+      document.body.classList.toggle("list", list);
+      buttons.forEach(b => b.setAttribute("aria-pressed", b.dataset.view === view));
+      document.querySelectorAll("h4 button").forEach(b => {
+        b.disabled = !list;
+        if (list) b.setAttribute("aria-expanded", b.closest("article").classList.contains("open"));
+        else b.removeAttribute("aria-expanded");
+      });
+    };
+    let saved;
+    try { saved = localStorage.getItem("view"); } catch (e) {}
+    setView(saved || (matchMedia("(max-width: 40rem)").matches ? "list" : "tile"));
+    buttons.forEach(b => b.onclick = () => {
+      setView(b.dataset.view);
+      try { localStorage.setItem("view", b.dataset.view); } catch (e) {}
     });
   </script>
 </body>
